@@ -1,0 +1,140 @@
+<!doctype html><html lang="en" dir="ltr" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>MatchDay</title>
+
+<style>
+:root{--bg:#eef2ee;--fg:#14201a;--cd:#fff;--ac:#1b6b4a;--r:#c8402a;--mu:#5d6b63;--ln:#d3dcd5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--fg:#f2f4f3;--cd:#111413;--ac:#2ee59d;--r:#ff5a4a;--mu:#98a39d;--ln:#262c29}}
+:root[data-theme="dark"]{--bg:#000;--fg:#f2f4f3;--cd:#111413;--ac:#2ee59d;--r:#ff5a4a;--mu:#98a39d;--ln:#262c29}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:0 12px 96px}
+header{display:flex;justify-content:space-between;align-items:center;padding:6px 0}h1{font-size:22px;margin:0;color:var(--ac)}
+h3{margin:8px 0}.c{background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:6px 14px;margin:8px 0}
+.c small,.mu{display:block;color:var(--mu);font-size:14px;line-height:1.9}
+button,input,select{font:inherit;line-height:1.7;border-radius:8px;border:1px solid var(--ln);background:var(--cd);color:var(--fg);padding:6px 12px;margin:3px}
+input,select{width:100%}button{cursor:pointer;min-height:44px}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button.d{color:var(--r);border-color:var(--r)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+nav{position:fixed;inset:auto 0 0 0;display:flex;background:var(--cd);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;margin:0}nav button.on{color:var(--ac);font-weight:700;box-shadow:inset 0 -3px var(--ac)}
+.sc{font:700 40px/1.4 system-ui,sans-serif;direction:ltr;text-align:center;color:var(--ac)}.sc small{display:inline;font-size:18px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.g button{margin:0;font:700 22px system-ui}
+.g .x{font:15px system-ui,sans-serif}.w{background:var(--r);color:#fff;border-color:var(--r)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.8}td,th{padding:2px 8px;border-bottom:1px solid var(--ln);text-align:center;white-space:nowrap}td:first-child,th:first-child{text-align:left}
+td small{display:block}.b{display:inline-block;min-width:30px;text-align:center;border:1px solid var(--ln);border-radius:15px;margin:2px;direction:ltr;font:600 15px/28px system-ui}
+.ov{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:9;padding:12px}
+.bx{background:var(--cd);color:var(--fg);border-radius:12px;padding:12px 16px;width:min(420px,100%);max-height:88vh;overflow:auto}
+.row{display:flex;flex-wrap:wrap}.row button{flex:1}textarea{width:100%;height:220px;direction:ltr;background:var(--cd);color:var(--fg);border:1px solid var(--ln);border-radius:8px}
+main,header{max-width:760px;margin:0 auto}nav{justify-content:center}nav button{max-width:190px}button:active{transform:scale(.97)}.sc{text-shadow:0 0 28px color-mix(in srgb,var(--ac) 45%,transparent)}.c{box-shadow:0 1px 0 #ffffff08 inset}@media(min-width:700px){.g button{min-height:64px}body{font-size:17px}}
+</style></head><body>
+<header><h1>🏏 MatchDay</h1><button onclick="tg()" aria-label="Theme">🌓</button></header>
+<main id="m"></main>
+<nav><button data-t="t" onclick="go('t')">Tournaments</button><button data-t="tm" onclick="go('tm')">Teams</button><button data-t="m" onclick="go('m')">Matches</button><button data-t="d" onclick="go('d')">Data</button></nav>
+<script>
+let S={t:[],tm:[],m:[],dk:''};try{S=Object.assign(S,JSON.parse(localStorage.getItem('cg')||'{}'))}catch(e){}
+const V={tab:'t'},sv=()=>{try{localStorage.setItem('cg',JSON.stringify(S))}catch(e){}},uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R={bat:'Batter',bowl:'Bowler',all:'All-rounder',wk:'Wicket-keeper'},FM={lg:'League',ko:'Knockout',gp:'Group'};
+const T=id=>S.tm.find(x=>x.id==id),TO=id=>S.t.find(x=>x.id==id),TN=id=>T(id)?T(id).n:'؟',
+P=id=>{for(const t of S.tm){const p=t.p.find(x=>x.id==id);if(p)return p}return{n:'؟'}},
+sq=(m,t)=>(T(t)?T(t).p:[]).filter(p=>!m.x[p.id]),cm=()=>S.m.find(x=>x.id==V.mid),
+ovs=b=>Math.floor(b/6)+'.'+b%6,nmax=(m,t)=>Math.max(1,sq(m,t).length-1);
+function go(t){V.tab=t;V.tid=V.team=V.mid=null;render()}
+function tg(){const d=document.documentElement.dataset.theme=='dark';S.dk=d?'light':'dark';sv();render()}
+function mk(title,body,btns){return new Promise(r=>{const d=document.createElement('div');d.className='ov';d.innerHTML=`<div class="bx"><h3>${title}</h3>${body}<div class="row">${btns.map((b,i)=>`<button class="${b[1]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;document.body.appendChild(d);
+d.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i,o={};d.querySelectorAll('[name]').forEach(x=>o[x.name]=x.value);d.remove();r(i==0&&btns[0][2]?o:i==0?0:null)}})}
+const form=(t,fs)=>mk(t,fs.map(f=>`<label>${f.l}</label>`+(f.o?`<select name="${f.k}">${f.o.map(o=>`<option value="${esc(o[0])}" ${o[0]==f.v?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`:f.t=='ta'?`<textarea name="${f.k}">${esc(f.v??'')}</textarea>`:`<input name="${f.k}" type="${f.t||'text'}" value="${esc(f.v??'')}">`)).join(''),[['Save','p',1],['Cancel','']]);
+function pick(t,o){return new Promise(r=>{const d=document.createElement('div');d.className='ov';d.innerHTML=`<div class="bx"><h3>${t}</h3>${o.map((x,i)=>`<button style="width:100%" data-i="${i}">${esc(x[1])}</button>`).join('')}<button class="d" style="width:100%" data-i="-1">Cancel</button></div>`;document.body.appendChild(d);d.onclick=e=>{const b=e.target.closest('button');if(!b)return;d.remove();r(+b.dataset.i<0?null:o[+b.dataset.i][0])}})}
+const yes=m=>mk(m,'',[['Yes','d']]).then(v=>v===0);
+const done=()=>{sv();render()};
+/* ---- Tournament ---- */
+async function nt(id){const t=id?TO(id):{};const o=await form(id?'Edit tournament':'New tournament',[{k:'n',l:'Name',v:t.n},{k:'d',l:'Date',t:'date',v:t.d},{k:'v',l:'Venue',v:t.v},{k:'f',l:'Format',v:t.f||'lg',o:Object.entries(FM)}]);if(!o||!o.n.trim())return;
+if(id)Object.assign(t,o);else{S.t.unshift({id:uid(),tms:[],ar:0,...o});}done()}
+async function dt(id){if(!await yes('Delete this tournament and all its matches?'))return;S.t=S.t.filter(x=>x.id!=id);S.m=S.m.filter(x=>x.tid!=id);V.tid=null;done()}
+async function at(id){const t=TO(id),o=S.tm.filter(x=>!t.tms.includes(x.id));if(!o.length)return alert('Create teams in the Teams tab first');const v=await pick('Add team',o.map(x=>[x.id,x.n]));if(v){t.tms.push(v);done()}}
+function st(t){const o={};t.tms.forEach(id=>o[id]={id,P:0,W:0,L:0,T:0,pt:0,fr:0,fo:0,ar:0,ao:0});
+S.m.filter(m=>m.tid==t.id&&m.done&&!m.so).forEach(m=>{const a=o[m.a],b=o[m.b];if(!a||!b)return;a.P++;b.P++;if(m.res.w==m.a){a.W++;b.L++;a.pt+=2}else if(m.res.w==m.b){b.W++;a.L++;b.pt+=2}else{a.T++;b.T++;a.pt++;b.pt++}
+m.inn.forEach(i=>{const x=i.bat==m.a?a:b,y=x==a?b:a,ov=i.wk>=nmax(m,i.bat)?m.ov:i.balls/6;x.fr+=i.runs;x.fo+=ov;y.ar+=i.runs;y.ao+=ov})});
+return Object.values(o).map(x=>({...x,nrr:(x.fo?x.fr/x.fo:0)-(x.ao?x.ar/x.ao:0)})).sort((a,b)=>b.pt-a.pt||b.nrr-a.nrr)}
+function ps(ms){const o={},g=(id)=>o[id]||(o[id]={n:P(id).n,r:0,b:0,w:0,rc:0,bb:0});ms.forEach(m=>m.inn.forEach(i=>{for(const[id,s]of Object.entries(i.bs)){const x=g(id);x.r+=s.r;x.b+=s.b}for(const[id,s]of Object.entries(i.ws)){const x=g(id);x.w+=s.w;x.rc+=s.r;x.bb+=s.b}}));return Object.values(o)}
+function tview(t){const rows=st(t),p=ps(S.m.filter(m=>m.tid==t.id)),bt=[...p].sort((a,b)=>b.r-a.r)[0],bl=[...p].sort((a,b)=>b.w-a.w||a.rc-b.rc)[0];
+return `<button onclick="go('t')">← Back</button><h3>${esc(t.n)}</h3><small class="mu">${FM[t.f]} • ${esc(t.d||'')} • ${esc(t.v||'')}${t.ar?' • archived':''}</small>
+<div class="row"><button class="p" onclick="at('${t.id}')">+ Team</button><button class="p" onclick="nm('${t.id}')">+ New match</button><button onclick="nt('${t.id}')">Edit</button><button onclick="TO('${t.id}').ar^=1;done()">${t.ar?'Restore':'Archive'}</button><button class="d" onclick="dt('${t.id}')">Delete</button></div>
+<h3>Points table</h3><div class="tw c"><table><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>Pts</th><th>NRR</th><th></th></tr>${rows.map(x=>`<tr><td>${esc(TN(x.id))}</td><td>${x.P}</td><td>${x.W}</td><td>${x.L}</td><td>${x.T}</td><td><b>${x.pt}</b></td><td>${x.nrr.toFixed(2)}</td><td><button class="d" onclick="TO('${t.id}').tms=TO('${t.id}').tms.filter(i=>i!='${x.id}');done()">✕</button></td></tr>`).join('')}</table></div>
+${bt?`<div class="c">Best batter: <b>${esc(bt.n)}</b> (${bt.r} runs)<br>Best bowler: <b>${esc(bl.n)}</b> (${bl.w} wickets)</div>`:''}<h3>Matches</h3>${mlist(S.m.filter(m=>m.tid==t.id))}`}
+/* ---- Teams ---- */
+async function ntm(id){const t=id?T(id):{};const o=await form('Team',[{k:'n',l:'Team name',v:t.n}]);if(!o||!o.n.trim())return;if(id)t.n=o.n;else S.tm.push({id:uid(),n:o.n,p:[]});done()}
+async function dtm(id){if(!await yes('Delete this team and its matches?'))return;S.tm=S.tm.filter(x=>x.id!=id);S.m=S.m.filter(m=>m.a!=id&&m.b!=id);S.t.forEach(t=>t.tms=t.tms.filter(i=>i!=id));V.team=null;done()}
+async function np(tid,pid){const t=T(tid),p=pid?t.p.find(x=>x.id==pid):{};const o=await form('Player',[{k:'n',l:'Name',v:p.n},{k:'r',l:'Role',v:p.r||'bat',o:Object.entries(R)},{k:'c',l:'Designation',v:p.c||'',o:[['','None'],['c','Captain'],['v','Vice-captain']]}]);if(!o||!o.n.trim())return;
+if(o.c)t.p.forEach(x=>{if(x.c==o.c)x.c=''});if(pid)Object.assign(p,o);else t.p.push({id:uid(),...o});done()}
+const tmview=t=>`<button onclick="V.team=null;render()">← Back</button><h3>${esc(t.n)}</h3><div class="row"><button class="p" onclick="np('${t.id}')">+ Player</button><button onclick="ntm('${t.id}')">Rename</button><button class="d" onclick="dtm('${t.id}')">Delete team</button></div>
+${t.p.map(p=>`<div class="c"><b>${esc(p.n)}</b> ${p.c=='c'?'(c)':p.c=='v'?'(vc)':''}<small>${R[p.r]}</small><button onclick="np('${t.id}','${p.id}')">Edit</button><button class="d" onclick="dp('${t.id}','${p.id}')">Remove</button></div>`).join('')||'<p class="mu">Add players.</p>'}`;
+async function dp(t,p){if(await yes('Remove this player?')){T(t).p=T(t).p.filter(x=>x.id!=p);done()}}
+/* ---- Match ---- */
+async function nm(tid){const tm=(tid?TO(tid).tms:S.tm.map(x=>x.id)).map(i=>[i,TN(i)]);if(tm.length<2)return alert('At least two teams are needed');
+const o=await form('New match',[{k:'tid',l:'Tournament',v:tid||'',o:[['','Friendly match'],...S.t.map(t=>[t.id,t.n])]},{k:'a',l:'Team 1',v:tm[0][0],o:tm},{k:'b',l:'Team 2',v:tm[1][0],o:tm},{k:'ov',l:'Overs',t:'number',v:6},{k:'bm',l:'Max overs per bowler (0 = no limit)',t:'number',v:0},{k:'f',l:'Bats first',v:'a',o:[['a','Team 1'],['b','Team 2']]}]);
+if(!o||o.a==o.b||+o.ov<1)return o&&alert('Choose different teams and valid overs');const m={id:uid(),tid:o.tid,a:o.a,b:o.b,ov:Math.floor(+o.ov),bm:Math.floor(+o.bm)||0,x:{},inn:[],done:0,res:null,so:0,hist:[],t0:Date.now()};
+const f=o.f=='a'?o.a:o.b;m.inn.push(ni(f,f==o.a?o.b:o.a));S.m.unshift(m);V.tab='m';V.mid=m.id;V.tid=null;sv();await lineup(m);done();ensure(m)}
+const ni=(bat,bowl)=>({bat,bowl,runs:0,wk:0,balls:0,st:null,ns:null,bw:null,lb:null,bs:{},ws:{},ov:[],cur:[],fall:[],done:0});
+const mlist=l=>l.map(m=>`<div class="c"><b>${esc(TN(m.a))} vs ${esc(TN(m.b))}</b>${m.so?' (Super over)':''}<small>${m.ov} overs • ${m.done?esc(m.res.txt):'In progress'} ${m.tid&&TO(m.tid)?'• '+esc(TO(m.tid).n):''}</small><button class="p" onclick="V.tab='m';V.mid='${m.id}';V.tid=null;render()">Open</button><button class="d" onclick="dm('${m.id}')">Delete</button></div>`).join('')||'<p class="mu">No matches yet.</p>';
+async function dm(id){if(await yes('Delete this match?')){S.m=S.m.filter(x=>x.id!=id);V.mid=null;done()}}
+const inn=m=>m.inn[m.inn.length-1];
+async function ensure(m){const i=inn(m);if(m.done||i.done)return;
+for(const k of['st','ns']){if(i[k])continue;const el=sq(m,i.bat).filter(p=>!(i.bs[p.id]&&i.bs[p.id].out)&&p.id!=i.st&&p.id!=i.ns);if(!el.length){if(k=='st'){alert('No batters available. Tap "Edit playing XI / add players" and enter the player names.');return}break}
+const v=await pick(k=='st'?'Choose striker':'Choose non-striker',el.map(p=>[p.id,p.n+(i.bs[p.id]&&i.bs[p.id].ret?' (retired)':'')]));if(!v)return;i[k]=v;const s=i.bs[v]||(i.bs[v]={r:0,b:0,f:0,s:0});s.ret=0}
+if(!i.bw){let el=sq(m,i.bowl).filter(p=>p.id!=i.lb&&!(m.bm&&(i.ws[p.id]?i.ws[p.id].b:0)>=m.bm*6));if(!el.length)el=sq(m,i.bowl);if(!el.length){alert('The bowling team has no players. Tap "Edit playing XI / add players" first.');return}
+const v=await pick('Choose bowler',el.map(p=>[p.id,p.n+' ('+ovs(i.ws[p.id]?i.ws[p.id].b:0)+')']));if(v)i.bw=v}
+done()}
+async function ball(k,n){const m=cm(),i=inn(m);if(m.done||i.done||!i.st||!i.bw)return ensure(m);
+m.hist.push(JSON.stringify([m.inn,m.done,m.res]));if(m.hist.length>80)m.hist.shift();
+const B=i.bs[i.st],W=i.ws[i.bw]||(i.ws[i.bw]={b:0,r:0,w:0});let leg=1,runs=n,lab=String(n),sw=n%2;
+if(k=='r'){B.r+=n;B.b++;W.r+=n;W.b++;n==4&&B.f++;n==6&&B.s++}
+else if(k=='wd'){leg=0;runs=n+1;W.r+=runs;lab='Wd'+(n?'+'+n:'')}
+else if(k=='nb'){leg=0;runs=n+1;B.r+=n;W.r+=runs;lab='Nb'+(n?'+'+n:'');n==4&&B.f++;n==6&&B.s++}
+else{B.b++;W.b++;lab=(k=='by'?'B':'Lb')+n}
+if(k=='w'){const kd=await pick('How out?',[['Bowled','Bowled'],['Caught','Caught'],['LBW','LBW'],['Run out','Run out'],['Stumped','Stumped'],['Hit wicket','Hit wicket']]);if(!kd){m.hist.pop();return}
+let r=0,who=i.st;if(kd=='Run out'){r=await pick('Runs completed',[0,1,2,3].map(x=>[x,''+x]));if(r===null){m.hist.pop();return}who=await pick('Who is out?',[[i.st,P(i.st).n],[i.ns,P(i.ns).n]]);if(!who){m.hist.pop();return}}
+B.r+=r;B.b++;W.b++;W.r+=r;runs=r;if(kd!='Run out')W.w++;i.wk++;lab='W'+(r?r:'');const wo=i.bs[who];wo.out=kd+(kd=='Run out'?'':' '+P(i.bw).n);i.fall.push(`${i.runs+runs}/${i.wk} (${P(who).n}, ${ovs(i.balls+1)})`);sw=0;if(who==i.st)i.st=null;else i.ns=null}
+i.runs+=runs;if(leg)i.balls++;i.cur.push(lab);if(sw&&i.st&&i.ns)[i.st,i.ns]=[i.ns,i.st];
+if(leg&&i.balls%6==0){i.ov.push({b:i.bw,l:i.cur});i.cur=[];i.lb=i.bw;i.bw=null;if(i.st&&i.ns)[i.st,i.ns]=[i.ns,i.st]}
+const sec=m.inn.length==2;if(i.wk>=nmax(m,i.bat)||i.balls>=m.ov*6||(sec&&i.runs>m.inn[0].runs))await fin(m);else await ensure(m);done()}
+async function ex(k){const o=k=='wd'||k=='nb'?[0,1,2,3,4,6]:[1,2,3,4];const n=await pick(k=='wd'?'Runs run with the wide':k=='nb'?'Runs off the bat':'Runs',o.map(x=>[x,''+x]));if(n!==null)ball(k,n)}
+async function fin(m){const i=inn(m);i.done=1;if(i.cur.length){i.ov.push({b:i.bw,l:i.cur});i.cur=[]}
+if(m.inn.length==1){m.inn.push(ni(i.bowl,i.bat));return ensure(m)}
+const a=m.inn[0],b=m.inn[1];m.done=1;if(b.runs>a.runs){m.res={w:b.bat,txt:`${TN(b.bat)} won by ${nmax(m,b.bat)-b.wk} wickets`}}else if(b.runs<a.runs){m.res={w:a.bat,txt:`${TN(a.bat)} won by ${a.runs-b.runs} runs`}}else m.res={w:null,txt:'Match tied'};
+if(!m.res.w&&!m.so&&await yes('Match tied. Start a Super over?')){const s={...m,id:uid(),ov:1,done:0,res:null,so:1,hist:[],inn:[ni(b.bat,b.bowl)]};S.m.unshift(s);V.mid=s.id}}
+function undo(){const m=cm();if(!m.hist.length)return;[m.inn,m.done,m.res]=JSON.parse(m.hist.pop());done()}
+async function more(){const m=cm(),i=inn(m);const v=await pick('Changes',[['bw','Change bowler'],['ret','Retired hurt'],['sw','Swap strike'],['pl','Players in / out']]);if(!v)return;
+if(v=='sw'&&i.st&&i.ns)[i.st,i.ns]=[i.ns,i.st];
+if(v=='bw'){i.bw=null;if(i.cur.length&&i.ws[i.lb]){}}
+if(v=='ret'){const w=await pick('Who retires?',[[i.st,P(i.st).n],[i.ns,P(i.ns).n]]);if(w){i.bs[w].ret=1;if(w==i.st)i.st=null;else i.ns=null}}
+if(v=='pl'){const t=await pick('Which team?',[[m.a,TN(m.a)],[m.b,TN(m.b)]]);if(t){const p=await pick('Choose player (in/out)',sq({x:{}},t).map(p=>[p.id,p.n+(m.x[p.id]?' — out':' — playing')]));if(p){m.x[p]=m.x[p]?0:1;if(!m.x[p])delete m.x[p]}}}
+sv();await ensure(m);done()}
+async function lineup(m){for(const t of[m.a,m.b]){const tm=T(t);const o=await form('Playing XI: '+tm.n+' (one name per line)',[{k:'p',l:'Players who are playing',t:'ta',v:tm.p.filter(p=>!m.x[p.id]).map(p=>p.n).join('\n')}]);if(!o)continue;const keep=new Set();o.p.split('\n').map(x=>x.trim()).filter(Boolean).forEach(n=>{let p=tm.p.find(x=>x.n.toLowerCase()==n.toLowerCase());if(!p){p={id:uid(),n,r:'bat',c:''};tm.p.push(p)}keep.add(p.id)});tm.p.forEach(p=>{if(keep.has(p.id))delete m.x[p.id];else m.x[p.id]=1})}sv()}
+function xi(m){const i=inn(m);return `<h3>${esc(TN(i.bat))} batting</h3><div class="tw c"><table>${sq(m,i.bat).map(p=>{const s=i.bs[p.id],on=i.st==p.id||i.ns==p.id;return `<tr><td>${esc(p.n)}${i.st==p.id?' ★':''}</td><td>${s?s.out?esc(s.out):on?'batting':s.ret?'retired hurt':'not out':'yet to bat'}</td><td>${s?s.r+' ('+s.b+')':''}</td></tr>`}).join('')}</table></div><h3>${esc(TN(i.bowl))} bowling</h3><div class="tw c"><table>${sq(m,i.bowl).map(p=>{const s=i.ws[p.id];return `<tr><td>${esc(p.n)}${i.bw==p.id?' ●':''}</td><td>${s?ovs(s.b)+' ov':'-'}</td><td>${s?s.r+'/'+s.w:''}</td></tr>`}).join('')}</table></div>`}
+function card(m){return m.inn.map(i=>`<h3>${esc(TN(i.bat))}: ${i.runs}/${i.wk} (${ovs(i.balls)})</h3><div class="tw c"><table><tr><th>Batter</th><th>Runs</th><th>Balls</th><th>4/6</th><th>SR</th></tr>${Object.entries(i.bs).map(([id,s])=>`<tr><td>${esc(P(id).n)}${!i.done&&(i.st==id)?' *':''}<small>${esc(s.out||(s.ret?'Retired hurt':'not out'))}</small></td><td>${s.r}</td><td>${s.b}</td><td>${s.f}/${s.s}</td><td>${s.b?(s.r*100/s.b).toFixed(0):0}</td></tr>`).join('')}</table></div>
+<div class="tw c"><table><tr><th>Bowler</th><th>Ov</th><th>Runs</th><th>W</th><th>ECO</th></tr>${Object.entries(i.ws).map(([id,s])=>`<tr><td>${esc(P(id).n)}</td><td>${ovs(s.b)}</td><td>${s.r}</td><td>${s.w}</td><td>${s.b?(s.r*6/s.b).toFixed(1):0}</td></tr>`).join('')}</table></div>
+${i.fall.length?`<p class="mu">Fall of wickets: ${esc(i.fall.join(' • '))}</p>`:''}${i.ov.map((o,k)=>`<div>Over ${k+1} <small style="display:inline">${esc(P(o.b).n)}</small> ${o.l.map(x=>`<span class="b">${esc(x)}</span>`).join('')}</div>`).join('')}`).join('')}
+function txt(m){return m.inn.map(i=>`${TN(i.bat)}: ${i.runs}/${i.wk} (${ovs(i.balls)})\n`+Object.entries(i.bs).map(([id,s])=>`${P(id).n} ${s.r}(${s.b})`).join(', ')).join('\n\n')+`\n\n${m.done?m.res.txt:'Match In progress'}`}
+async function shr(){const x=txt(cm());try{if(navigator.share)await navigator.share({text:x});else{await navigator.clipboard.writeText(x);alert('Scorecard copied. Paste it into WhatsApp.')}}catch(e){prompt('Copy the scorecard',x)}}
+function mview(m){const i=inn(m),a=m.inn[0],ch=m.inn.length==2&&!m.done,tg=a.runs+1-i.runs,bl=m.ov*6-i.balls;
+let h=`<button onclick="V.mid=null;render()">← Back</button><div class="c"><small>${esc(TN(m.a))} vs ${esc(TN(m.b))} • ${m.ov} overs${m.so?' • Super over':''}</small><div class="sc">${i.runs}/${i.wk} <small>(${ovs(i.balls)})</small></div>`;
+h+=ch&&tg>0?`<p style="text-align:center">Target ${a.runs+1} • need ${tg} runs from ${bl} balls • required rate ${(tg*6/Math.max(bl,1)).toFixed(2)}</p>`:'';h+=m.done?`<h3 style="text-align:center;color:var(--ac)">${esc(m.res.txt)}</h3>`:'';h+='</div>';
+if(!m.done){const ob=i.st?i.bs[i.st]:null;h+=`<div class="c">Striker: <b>${i.st?esc(P(i.st).n)+' '+ob.r+'('+ob.b+')':'—'}</b><br>Non-striker: <b>${i.ns?esc(P(i.ns).n)+' '+i.bs[i.ns].r+'('+i.bs[i.ns].b+')':'—'}</b><br>Bowler: <b>${i.bw?esc(P(i.bw).n):'—'}</b><div style="direction:ltr">${i.cur.map(x=>`<span class="b">${esc(x)}</span>`).join('')}</div></div>
+<div class="g">${[0,1,2,3,4,6].map(n=>`<button onclick="ball('r',${n})">${n}</button>`).join('')}<button class="w x" onclick="ball('w',0)">Out</button><button class="x" onclick="undo()">↶ Undo</button>
+<button class="x" onclick="ex('wd')">Wide</button><button class="x" onclick="ex('nb')">No ball</button><button class="x" onclick="ex('by')">Bye</button><button class="x" onclick="ex('lb')">Leg bye</button><button class="x" style="grid-column:span 4" onclick="more()">More: bowler • retire • in/out</button><button class="x" style="grid-column:span 4" onclick="lineup(cm()).then(()=>{done();ensure(cm())})">Edit playing XI / add players</button></div>`+((!i.st||!i.ns||!i.bw)?'<button class="p" style="width:100%" onclick="ensure(cm())">Select batters &amp; bowler</button>':'')}
+else h+=`<div class="row"><button onclick="undo()">↶ Undo last ball</button></div>`;
+return h+`<div class="row"><button class="p" onclick="shr()">Share scorecard</button></div>`+(m.done?'':xi(m))+card(m)}
+/* ---- Data ---- */
+function dview(){return `<h3>Data control</h3><div class="c"><p>Tournaments: ${S.t.length} • Teams: ${S.tm.length} • Matches: ${S.m.length}</p></div>
+<div class="row"><button class="p" onclick="ex2()">Export backup</button><button onclick="im()">Import JSON</button><button onclick="csv()">Import players CSV</button></div>
+<div class="row"><button class="d" onclick="wipe()">Delete all data</button></div><p class="mu">Copy the backup and keep it in WhatsApp or Notes. CSV format: team,player,role (bat/bowl/all/wk).</p>`}
+async function ex2(){const x=JSON.stringify(S);try{await navigator.clipboard.writeText(x);alert('Backup copied')}catch(e){prompt('Copy the backup',x)}}
+async function im(){const w=await mk('Paste JSON','<textarea name="j"></textarea>',[['Import','p',1],['Cancel','']]);if(!w)return;try{const d=JSON.parse(w.j);if(!d.t||!d.tm||!d.m)throw 0;if(await yes('Current data will be replaced. Continue?')){S=d;done()}}catch(e){alert('Invalid data')}}
+async function csv(){const w=await mk('Paste CSV','<textarea name="j"></textarea>',[['Import','p',1],['Cancel','']]);if(!w)return;let n=0;w.j.split('\n').forEach(l=>{const[a,b,c]=l.split(',').map(x=>x.trim());if(!a||!b)return;let t=S.tm.find(x=>x.n==a);if(!t){t={id:uid(),n:a,p:[]};S.tm.push(t)}t.p.push({id:uid(),n:b,r:R[c]?c:'bat',c:''});n++});alert(n+' players added');done()}
+async function wipe(){if(await yes('All app data will be deleted. Are you sure?')){S={t:[],tm:[],m:[],dk:S.dk};done()}}
+function render(){if(S.dk)document.documentElement.dataset.theme=S.dk;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==V.tab));let h='';
+if(V.tab=='t'){const t=V.tid&&TO(V.tid);h=t?tview(t):`<button class="p" onclick="nt()">+ New tournament</button>`+(S.t.map(t=>`<div class="c" style="cursor:pointer" onclick="V.tid='${t.id}';render()"><b>${esc(t.n)}</b><small>${FM[t.f]} • ${esc(t.d||'')} ${esc(t.v||'')} • ${t.tms.length} teams${t.ar?' • archived':''}</small></div>`).join('')||'<p class="mu">No tournaments yet. Tap the button above.</p>')}
+else if(V.tab=='tm'){const t=V.team&&T(V.team);h=t?tmview(t):`<button class="p" onclick="ntm()">+ New team</button>`+(S.tm.map(t=>`<div class="c" style="cursor:pointer" onclick="V.team='${t.id}';render()"><b>${esc(t.n)}</b><small>${t.p.length} Player</small></div>`).join('')||'<p class="mu">Create your first team.</p>')}
+else if(V.tab=='m'){const m=V.mid&&S.m.find(x=>x.id==V.mid);h=m?mview(m):`<button class="p" onclick="nm()">+ New match</button>`+mlist(S.m)}
+else h=dview();document.getElementById('m').innerHTML=h;window.scrollTo(0,0)}
+render();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

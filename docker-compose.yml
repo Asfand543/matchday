@@ -1,0 +1,7 @@
+services:
+  cricket:
+    build: .
+    image: matchday:latest
+    container_name: cricket
+    restart: unless-stopped
+    ports: ["80:80"]

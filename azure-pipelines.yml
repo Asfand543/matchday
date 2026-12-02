@@ -1,0 +1,9 @@
+# Azure DevOps version. Create an SSH service connection named "ubuntu-server".
+trigger: [main]
+pool: { vmImage: ubuntu-latest }
+steps:
+  - task: SSH@0
+    inputs:
+      sshEndpoint: ubuntu-server
+      runOptions: commands
+      commands: bash /home/deploy/cricket/deploy.sh

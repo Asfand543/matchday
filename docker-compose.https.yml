@@ -1,0 +1,13 @@
+# HTTPS with automatic certificate. Needs a domain pointing to this server. Put DOMAIN=cricket.example.com in .env
+services:
+  cricket:
+    build: .
+    restart: unless-stopped
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80","443:443"]
+    environment: [DOMAIN]
+    command: caddy reverse-proxy --from ${DOMAIN} --to cricket:80
+    volumes: [caddy_data:/data]
+volumes: { caddy_data: {} }
